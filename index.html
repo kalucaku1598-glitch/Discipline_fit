@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Anime Fit Level-Up</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  body {
+    margin: 0;
+    font-family: 'Press Start 2P', monospace;
+    background: #0a0a0a;
+    color: #fff;
+    overflow-x: hidden;
+  }
+  .hidden { display: none; }
+  header {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(90deg, #ff005c, #ff9500);
+    color: #fff;
+    border-bottom: 2px solid #fff;
+  }
+  header h1 { margin: 0; font-size: 32px; text-shadow: 2px 2px #000; }
+  header p { margin: 5px 0 0 0; color: #ffe; font-size: 12px; }
+  .container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+  }
+  .card {
+    background: rgba(20,20,20,0.9);
+    border: 2px solid #ff00ff;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card h2 {
+    color: #00ffff;
+    margin: 0 0 10px 0;
+  }
+  button {
+    background: linear-gradient(90deg, #ff00ff, #00ffff);
+    border: none;
+    padding: 10px 15px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 8px;
+    font-family: 'Press Start 2P', monospace;
+  }
+  button:hover { opacity: 0.85; }
+  input {
+    padding: 8px;
+    width: 100%;
+    margin: 5px 0 10px 0;
+    border-radius: 5px;
+    border: none;
+  }
+  .xp-bar {
+    height: 20px;
+    width: 100%;
+    background: #111;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+    border: 2px solid #00ffff;
+  }
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff005c, #ff9500);
+    transition: width 0.5s ease;
+  }
+  .anime-char {
+    width: 150px;
+    display: block;
+    margin: 10px auto;
+    animation: float 2s infinite alternate;
+  }
+  @keyframes float { 0% {transform: translateY(0);} 100% {transform: translateY(-10px);} }
+  .quote { color: #ff0; font-size: 14px; text-align: center; margin-bottom: 15px; }
+  .login-card { max-width: 400px; margin: 80px auto; border: 2px solid #00ffff; padding: 20px; border-radius: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ANIME FIT</h1>
+  <p>Level up your body like your favorite heroes!</p>
+</header>
+
+<div id="loginScreen" class="login-card">
+  <h2>Login</h2>
+  <input id="usernameInput" placeholder="Enter your username">
+  <button onclick="login()">Start</button>
+</div>
+
+<div id="mainApp" class="container hidden">
+
+  <div class="card">
+    <h2>Welcome, <span id="usernameDisplay"></span>!</h2>
+    <p class="quote" id="dailyQuote">“Power comes after discipline!”</p>
+    <img id="charImage" class="anime-char" src="https://i.imgur.com/zt4b6U9.png" alt="Character">
+  </div>
+
+  <div class="card">
+    <h2>Level & XP</h2>
+    <p>Level: <span id="level">1</span> | XP: <span id="xp">0</span>/<span id="xpNeeded">50</span></p>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Discipline Points (Streak)</h2>
+    <p id="streak">0</p>
+    <button onclick="logWorkout()">Log Today's Quest</button>
+  </div>
+
+  <div class="card">
+    <h2>Workout Quests</h2>
+    <p>Push-ups Quest – 20 reps</p>
+    <p>Squats Quest – 25 reps</p>
+    <p>Pull-ups Quest – 8 reps</p>
+    <p>Plank Quest – 60s</p>
+  </div>
+
+</div>
+
+<script>
+  // --- Login ---
+  function login() {
+    const username = document.getElementById('usernameInput').value.trim();
+    if(!username) return alert("Enter username");
+    localStorage.setItem('username', username);
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    initApp();
+  }
+
+  function initApp() {
+    const username = localStorage.getItem('username') || 'Hero';
+    document.getElementById('usernameDisplay').innerText = username;
+
+    // Load saved data
+    streak = parseInt(localStorage.getItem('streak')) || 0;
+    xp = parseInt(localStorage.getItem('xp')) || 0;
+    level = parseInt(localStorage.getItem('level')) || 1;
+    xpNeeded = level * 50;
+
+    document.getElementById('streak').innerText = streak;
+    document.getElementById('xp').innerText = xp;
+    document.getElementById('level').innerText = level;
+    document.getElementById('xpNeeded').innerText = xpNeeded;
+    document.getElementById('xpFill').style.width = (xp/xpNeeded*100) + '%';
+  }
+
+  // --- Leveling ---
+  let streak = 0;
+  let xp = 0;
+  let level = 1;
+  let xpNeeded = 50;
+  let lastDay = localStorage.getItem('lastDay');
+
+  function logWorkout() {
+    const today = new Date().toDateString();
+    if(lastDay === today) return alert("Quest already logged today!");
+
+    streak++;
+    xp += 20; // Each workout gives 20 XP
+    lastDay = today;
+
+    // Level up if XP exceeds threshold
+    if(xp >= xpNeeded) {
+      xp -= xpNeeded;
+      level++;
+      xpNeeded = level * 50;
+      document.getElementById('charImage').src = level % 2 === 0 
+        ? "https://i.imgur.com/ZyD0bqD.png" // Jin Woo
+        : "https://i.imgur.com/zt4b6U9.png"; // Goku
+      alert("Level Up! You are now Level " + level + "!");
+    }
+
+    // Save data
+    localStorage.setItem('streak', streak);
+    localStorage.setItem('xp', xp);
+    localStorage.setItem('level', level);
+    localStorage.setItem('lastDay', lastDay);
+
+    // Update UI
+    document.getElementById('streak')
